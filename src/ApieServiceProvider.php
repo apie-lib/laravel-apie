@@ -31,6 +31,7 @@ use Apie\FtpServer\FtpServerServiceProvider;
 use Apie\Graphql\GraphqlServiceProvider;
 use Apie\HtmlBuilders\ErrorHandler\CmsErrorRenderer;
 use Apie\HtmlBuilders\HtmlBuilderServiceProvider;
+use Apie\JavascriptCdn\JavascriptCdnServiceProvider;
 use Apie\LaravelApie\Config\ValidateAndSanitizeConfig;
 use Apie\LaravelApie\ContextBuilders\ApieCurrentUserContextBuilder;
 use Apie\LaravelApie\ContextBuilders\CsrfTokenContextBuilder;
@@ -87,6 +88,7 @@ class ApieServiceProvider extends ServiceProvider
         'enable_cms' => [
             CommonServiceProvider::class,
             HtmlBuilderServiceProvider::class, // it's important that this loads before CmsServiceProvider!!!
+            JavascriptCdnServiceProvider::class,
             CmsServiceProvider::class,
             SerializerServiceProvider::class,
         ],

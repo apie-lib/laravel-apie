@@ -48,6 +48,8 @@ class VerifyApieUser
         $action = $this->apieFacade->createAction($context);
         $actionResponse = $action($context, $context->getContext(ContextConstants::RAW_CONTENTS));
         $this->loginAsUserOnSuccessfulResponse($psrRequest, $actionResponse);
+        // the controller would run the login action a second time and fail as the user is already logged in
+        $request->attributes->set(ContextConstants::ALREADY_CALCULATED, $actionResponse);
         return $next($request);
     }
 

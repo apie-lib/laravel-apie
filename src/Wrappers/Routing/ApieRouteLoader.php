@@ -68,7 +68,7 @@ class ApieRouteLoader
                 $route->name('apie.global.' . $routeDefinition->getOperationId());
                 $route->middleware([StartSession::class, VerifyApieUser::class, ...$cmsMiddleware]);
                 if (in_array('properties', $placeholders)) {
-                    $route->where('properties', '[a-zA-Z0-9]+(/[a-zA-Z0-9]+)*');
+                    $route->where('properties', '[a-zA-Z0-9_.@]+(/[@a-zA-Z0-9_.]+)*');
                 }
                 if (in_array('path', $placeholders)) {
                     $route->where('path', '.*');
@@ -118,7 +118,7 @@ class ApieRouteLoader
                 }
                 $route->wheres = $prefix->getRouteRequirements();
                 if (in_array('properties', $placeholders)) {
-                    $route->where('properties', '[a-zA-Z0-9]+(/[a-zA-Z0-9]+)*');
+                    $route->where('properties', '[a-zA-Z0-9_.@]+(/[@a-zA-Z0-9_.]+)*');
                 }
                 if (in_array('path', $placeholders)) {
                     $route->where('path', '.*');
