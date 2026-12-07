@@ -38,6 +38,7 @@ use Apie\LaravelApie\ContextBuilders\CsrfTokenContextBuilder;
 use Apie\LaravelApie\ContextBuilders\LaravelLocaleContextBuilder;
 use Apie\LaravelApie\ContextBuilders\LogoutUrlContextBuilder;
 use Apie\LaravelApie\ContextBuilders\RegisterBoundedContextActionContextBuilder;
+use Apie\Common\Session\FormStateStorage;
 use Apie\LaravelApie\ContextBuilders\SessionContextBuilder;
 use Apie\LaravelApie\ErrorHandler\ApieErrorRenderer;
 use Apie\LaravelApie\ErrorHandler\Handler;
@@ -324,6 +325,10 @@ class ApieServiceProvider extends ServiceProvider
         $this->app->tag(CsrfTokenContextBuilder::class, ['apie.core.context_builder']);
 
         // this has to be added after CsrfTokenContextBuilder!
+        $this->app->singleton(
+            FormStateStorage::class,
+            fn () => new FormStateStorage((int) config('apie.cms.max_stored_form_states', FormStateStorage::DEFAULT_MAX_ENTRIES))
+        );
         $this->app->bind(SessionContextBuilder::class);
         TagMap::register($this->app, SessionContextBuilder::class, ['apie.core.context_builder']);
         $this->app->tag(SessionContextBuilder::class, ['apie.core.context_builder']);

@@ -26,6 +26,8 @@ use Symfony\Component\Lock\Store\FlockStore;
 return ValidateAndSanitizeConfig::process([
     'cms' => [
         'base_url' => '/cms',
+        // maximum number of forms of which the filled in values and validation errors are remembered in the session.
+        'max_stored_form_states' => 10,
         'dashboard_template' => 'apie::dashboard',
         'error_template' => 'apie::error',
         'asset_folders' => [

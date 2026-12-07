@@ -1,6 +1,7 @@
 <?php
 namespace Apie\LaravelApie\ContextBuilders;
 
+use Apie\Common\Session\FormStateStorage;
 use Apie\Core\Context\ApieContext;
 use Apie\Core\ContextBuilders\ContextBuilderInterface;
 use Apie\Core\ContextConstants;
@@ -13,24 +14,30 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class SessionContextBuilder implements ContextBuilderInterface
 {
+    public function __construct(private readonly FormStateStorage $formStateStorage = new FormStateStorage())
+    {
+    }
+
     public function process(ApieContext $context): ApieContext
     {
         $request = request();
         // @phpstan-ignore instanceof.alwaysTrue
         if ($request instanceof Request && $request->hasSession()) {
             $session =  $request->session();
-            $context = $context->withContext(SessionInterface::class, new SymfonySessionDecorator($session));
+            $symfonySession = new SymfonySessionDecorator($session);
+            $context = $context->withContext(SessionInterface::class, $symfonySession);
             // TODO: move to its own context builder
             if ($context->getContext(RequestMethod::class, false) === RequestMethod::GET) {
-                if ($session->has('_filled_in') && $context->hasContext(ContextConstants::DISPLAY_FORM)) {
+                $formState = $this->formStateStorage->load($symfonySession, FormStateStorage::createFormKey($request->getRequestUri()));
+                if ($context->hasContext(ContextConstants::DISPLAY_FORM) && $formState['filled_in'] !== []) {
                     $context = $context->withContext(
                         ContextConstants::RAW_CONTENTS,
-                        Utils::toArray($session->get('_filled_in', []))
+                        Utils::toArray($formState['filled_in'])
                     );
                 }
                 $context = $context->withContext(
                     ContextConstants::VALIDATION_ERRORS,
-                    Utils::toArray($session->get('_validation_errors', []))
+                    Utils::toArray($formState['validation_errors'])
                 );
                 // TODO: unset from session
             }
